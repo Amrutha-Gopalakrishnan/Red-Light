@@ -31,7 +31,7 @@ export function calculateAverageCycleLength(
 ): number {
   const regular = sortPeriodsAsc(periods.filter((p) => !p.isMissedOrIrregular));
   if (regular.length < 2) {
-    return Math.max(18, Math.min(45, fallbackLength));
+    return Math.max(15, Math.min(60, fallbackLength));
   }
 
   const intervals: number[] = [];
@@ -43,7 +43,7 @@ export function calculateAverageCycleLength(
   }
 
   if (intervals.length === 0) {
-    return Math.max(18, Math.min(45, fallbackLength));
+    return Math.max(15, Math.min(60, fallbackLength));
   }
   const sum = intervals.reduce((acc, g) => acc + g, 0);
   return Math.round(sum / intervals.length);

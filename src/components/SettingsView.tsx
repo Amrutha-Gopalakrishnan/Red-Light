@@ -61,6 +61,38 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [testNotice, setTestNotice] = useState('');
   const [confirmDeleteHistory, setConfirmDeleteHistory] = useState(false);
   const [confirmClearChat, setConfirmClearChat] = useState(false);
+  const [cycleInput, setCycleInput] = useState(() => String(settings.averageCycleLength));
+  const [periodInput, setPeriodInput] = useState(() => String(settings.averagePeriodDuration));
+
+  const commitCycleLength = (raw: string) => {
+    const parsed = parseInt(raw, 10);
+    if (Number.isNaN(parsed)) {
+      setCycleInput(String(settings.averageCycleLength));
+      return;
+    }
+    const clamped = Math.max(15, Math.min(60, parsed));
+    setCycleInput(String(clamped));
+    onUpdateSettings({
+      ...settings,
+      averageCycleLength: clamped,
+      updatedAt: Date.now(),
+    });
+  };
+
+  const commitPeriodDuration = (raw: string) => {
+    const parsed = parseInt(raw, 10);
+    if (Number.isNaN(parsed)) {
+      setPeriodInput(String(settings.averagePeriodDuration));
+      return;
+    }
+    const clamped = Math.max(1, Math.min(15, parsed));
+    setPeriodInput(String(clamped));
+    onUpdateSettings({
+      ...settings,
+      averagePeriodDuration: clamped,
+      updatedAt: Date.now(),
+    });
+  };
 
   const refreshCaps = () => setPermStatus(getNotificationCapabilities());
 
@@ -512,44 +544,98 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <div className="grid grid-cols-2 gap-3 pt-1">
           <div>
-            <label className="block text-xs text-[var(--cc-muted)] mb-1">
+            <label className="block text-xs text-[var(--cc-muted)] mb-1.5">
               Default Cycle (days)
             </label>
-            <input
-              type="number"
-              min={18}
-              max={45}
-              value={settings.averageCycleLength}
-              onChange={(e) =>
-                onUpdateSettings({
-                  ...settings,
-                  averageCycleLength: Math.max(18, Math.min(45, Number(e.target.value) || 28)),
-                  updatedAt: Date.now(),
-                })
-              }
-              className="w-full rounded-xl border border-[var(--cc-border-strong)] bg-[var(--cc-bg)] text-[var(--cc-text)] px-3 py-2 text-xs"
-            />
+            <div className="flex items-center rounded-xl border border-[var(--cc-border-strong)] bg-[var(--cc-bg)] overflow-hidden">
+              <button
+                type="button"
+                onClick={() => commitCycleLength(String(settings.averageCycleLength - 1))}
+                className="px-3 py-2 text-sm font-bold text-[var(--cc-text)] hover:bg-[var(--cc-surface-2)] active:scale-95"
+                aria-label="Decrease default cycle length"
+              >
+                −
+              </button>
+              <input
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                value={cycleInput}
+                onChange={(e) => {
+                  const val = e.target.value.replace(/[^0-9]/g, '');
+                  setCycleInput(val);
+                  const num = parseInt(val, 10);
+                  if (!Number.isNaN(num) && num >= 15 && num <= 60) {
+                    onUpdateSettings({
+                      ...settings,
+                      averageCycleLength: num,
+                      updatedAt: Date.now(),
+                    });
+                  }
+                }}
+                onBlur={() => commitCycleLength(cycleInput)}
+                className="w-full bg-transparent text-center text-sm font-semibold tabular-nums text-[var(--cc-text)] py-2 focus:outline-none"
+                aria-label="Default Cycle (days)"
+              />
+              <button
+                type="button"
+                onClick={() => commitCycleLength(String(settings.averageCycleLength + 1))}
+                className="px-3 py-2 text-sm font-bold text-[var(--cc-text)] hover:bg-[var(--cc-surface-2)] active:scale-95"
+                aria-label="Increase default cycle length"
+              >
+                +
+              </button>
+            </div>
           </div>
+
           <div>
-            <label className="block text-xs text-[var(--cc-muted)] mb-1">
+            <label className="block text-xs text-[var(--cc-muted)] mb-1.5">
               Default Period (days)
             </label>
-            <input
-              type="number"
-              min={1}
-              max={15}
-              value={settings.averagePeriodDuration}
-              onChange={(e) =>
-                onUpdateSettings({
-                  ...settings,
-                  averagePeriodDuration: Math.max(1, Math.min(15, Number(e.target.value) || 5)),
-                  updatedAt: Date.now(),
-                })
-              }
-              className="w-full rounded-xl border border-[var(--cc-border-strong)] bg-[var(--cc-bg)] text-[var(--cc-text)] px-3 py-2 text-xs"
-            />
+            <div className="flex items-center rounded-xl border border-[var(--cc-border-strong)] bg-[var(--cc-bg)] overflow-hidden">
+              <button
+                type="button"
+                onClick={() => commitPeriodDuration(String(settings.averagePeriodDuration - 1))}
+                className="px-3 py-2 text-sm font-bold text-[var(--cc-text)] hover:bg-[var(--cc-surface-2)] active:scale-95"
+                aria-label="Decrease default period duration"
+              >
+                −
+              </button>
+              <input
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                value={periodInput}
+                onChange={(e) => {
+                  const val = e.target.value.replace(/[^0-9]/g, '');
+                  setPeriodInput(val);
+                  const num = parseInt(val, 10);
+                  if (!Number.isNaN(num) && num >= 1 && num <= 15) {
+                    onUpdateSettings({
+                      ...settings,
+                      averagePeriodDuration: num,
+                      updatedAt: Date.now(),
+                    });
+                  }
+                }}
+                onBlur={() => commitPeriodDuration(periodInput)}
+                className="w-full bg-transparent text-center text-sm font-semibold tabular-nums text-[var(--cc-text)] py-2 focus:outline-none"
+                aria-label="Default Period (days)"
+              />
+              <button
+                type="button"
+                onClick={() => commitPeriodDuration(String(settings.averagePeriodDuration + 1))}
+                className="px-3 py-2 text-sm font-bold text-[var(--cc-text)] hover:bg-[var(--cc-surface-2)] active:scale-95"
+                aria-label="Increase default period duration"
+              >
+                +
+              </button>
+            </div>
           </div>
         </div>
+        <p className="text-[11px] text-[var(--cc-muted)]">
+          Tap − / + or type your own cycle (15–60d) and period (1–15d) defaults. Once 2+ periods are logged, averages refine automatically from your history.
+        </p>
       </section>
 
       {/* Privacy, Backup & Data Control */}
